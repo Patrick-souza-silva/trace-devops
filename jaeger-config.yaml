@@ -1,0 +1,43 @@
+# Configuração Corrigida para Jaeger v2.17.0
+# Baseada na nova arquitetura de extensões do OpenTelemetry Collector
+
+extensions:
+  # Define onde os dados serão salvos (neste caso, na memória)
+  jaeger_storage:
+    backends:
+      memstore:
+        memory:
+          max_traces: 100000
+  
+  # Habilita a interface visual (UI) e a API de busca
+  jaeger_query:
+    storage:
+      traces: memstore
+
+receivers:
+  # Recebe os dados do seu projeto (React/Node)
+  otlp:
+    protocols:
+      grpc:
+        endpoint: "127.0.0.1:4317"
+      http:
+        endpoint: "127.0.0.1:4318"
+
+exporters:
+  # Mostra os traces no terminal para debug
+  debug:
+    verbosity: normal
+  
+  # Envia os traces para o armazenamento definido acima
+  jaeger_storage_exporter:
+    trace_storage: memstore
+
+service:
+  # Ativa as extensões necessárias
+  extensions: [jaeger_storage, jaeger_query]
+  
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: []
+      exporters: [debug, jaeger_storage_exporter]
